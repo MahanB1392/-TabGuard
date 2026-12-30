@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabGuard Settings &amp; Exclusions</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/icons/icon48.png" alt="TabGuard" class="brand-logo">
+        <div>
+          <h1>TabGuard Settings</h1>
+          <p class="subtitle">Configure policies, YouTube behavior, and website exclusions</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openDashboardBtn" class="btn btn-ghost">Open Dashboard</button>
+        <button id="resetSettingsBtn" class="btn btn-danger-outline">Reset to Defaults</button>
+      </div>
+    </header>
+
+    <div id="feedbackBanner" class="feedback-banner hidden" role="alert"></div>
+
+    <div class="grid">
+      <!-- General & Policy Settings -->
+      <section class="card">
+        <h2>Protection &amp; Mode Behavior</h2>
+
+        <div class="setting-row">
+          <div>
+            <label for="defaultModeSelect">Default Operating Mode</label>
+            <p class="desc">Mode applied on fresh installation or settings reset.</p>
+          </div>
+          <select id="defaultModeSelect" class="input-select">
+            <option value="manual">Mode A: Manual Multi-Tab Control</option>
+            <option value="smart_active">Mode B: Smart Active Tab</option>
+            <option value="group">Mode C: Group Control</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="autoProtectNewTabs">Automatically Protect New Tabs</label>
+            <p class="desc">Block new eligible tabs by default until explicitly allowed.</p>
+          </div>
+          <input type="checkbox" id="autoProtectNewTabs" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="restoreStatesOnRestart">Restore States After Chrome Restart</label>
+            <p class="desc">Reconcile saved URL-based policies against newly assigned tab IDs on startup.</p>
+          </div>
+          <input type="checkbox" id="restoreStatesOnRestart" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="blockMainFrame">Block Page Navigations in Blocked Tabs</label>
+            <p class="desc">Also block top-level page reloads and link navigations inside blocked tabs.</p>
+          </div>
+          <input type="checkbox" id="blockMainFrame" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="smartActiveRespectsManualOverrides">Smart Active Respects Manual Overrides</label>
+            <p class="desc">Keep explicit manual per-tab policies when switching tabs in Smart Active mode.</p>
+          </div>
+          <input type="checkbox" id="smartActiveRespectsManualOverrides" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="confirmBeforeBlockAll">Confirm Before Blocking All Tabs</label>
+            <p class="desc">Show a confirmation dialog before running Block All Eligible Tabs.</p>
+          </div>
+          <input type="checkbox" id="confirmBeforeBlockAll" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="themeSelect">Interface Theme</label>
+            <p class="desc">Visual palette for TabGuard pages.</p>
+          </div>
+          <select id="themeSelect" class="input-select">
+            <option value="dark-navy">Dark Navy (Default)</option>
+            <option value="midnight-slate">Midnight Slate</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- YouTube Optimization -->
+      <section class="card">
+        <h2>YouTube Protection</h2>
+
+        <div class="setting-row">
+          <div>
+            <label for="youtubeAutoPause">Auto-Pause Playing Videos When Blocked</label>
+            <p class="desc">Pauses HTML5 video elements on blocked YouTube tabs without reloading the page.</p>
+          </div>
+          <input type="checkbox" id="youtubeAutoPause" class="checkbox">
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="youtubeAutoResume">Auto-Resume Paused Videos When Allowed</label>
+            <p class="desc">Attempts to resume videos paused by TabGuard when restored (subject to Chrome autoplay rules).</p>
+          </div>
+          <input type="checkbox" id="youtubeAutoResume" class="checkbox">
+        </div>
+
+        <div class="precedence-box">
+          <h3>Policy Precedence Order</h3>
+          <ol>
+            <li><strong>Global Disable / Pause</strong> — restores all tabs immediately.</li>
+            <li><strong>Website Exclusions</strong> — keeps whitelisted domains online.</li>
+            <li><strong>Manual Per-Tab Override</strong> — explicit user block/allow.</li>
+            <li><strong>Group Policy</strong> — named group rules (independent of active tab).</li>
+            <li><strong>Smart Active Tab</strong> — automatic active-tab allow.</li>
+            <li><strong>Default Policy</strong> — online or auto-protect new tabs.</li>
+          </ol>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="allowManualOverrideOverExclusion">Allow Manual Override Over Exclusions</label>
+            <p class="desc">Optional: permit manual per-tab blocking even on whitelisted domains.</p>
+          </div>
+          <input type="checkbox" id="allowManualOverrideOverExclusion" class="checkbox">
+        </div>
+      </section>
+    </div>
+
+    <!-- Website Exclusions / Whitelist -->
+    <section class="card exclusions-card">
+      <div class="exclusions-header">
+        <div>
+          <h2>Website Exclusions (Whitelist)</h2>
+          <p class="desc">Excluded domains stay online under automatic protection and group rules (e.g., <code>mail.google.com</code>, <code>docs.google.com</code>).</p>
+        </div>
+      </div>
+
+      <form id="addExclusionForm" class="exclusion-form">
+        <input type="text" id="exclusionDomainInput" class="input-text" placeholder="Enter domain (e.g. mail.google.com)" required>
+        <input type="text" id="exclusionNoteInput" class="input-text" placeholder="Optional note (e.g. Work email)">
+        <label class="inline-check">
+          <input type="checkbox" id="exclusionSubdomainsInput" checked>
+          <span>Include subdomains</span>
+        </label>
+        <button type="submit" class="btn btn-primary">Add Exclusion</button>
+      </form>
+
+      <div id="exclusionsList" class="exclusions-list"></div>
+    </section>
+  </div>
+
+  <script type="module" src="settings.js"></script>
+</body>
+</html>

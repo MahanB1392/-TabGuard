@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "TabGuard — Multi-Tab Internet Access Controller",
+  "short_name": "TabGuard",
+  "version": "1.0.0",
+  "description": "Select and control internet access for individual or multiple Chrome tabs simultaneously, independent of the active tab.",
+  "minimum_chrome_version": "109",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "tabs",
+    "storage",
+    "webNavigation"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "TabGuard — Multi-Tab Network Control",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "options_page": "settings/settings.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "js": [
+        "content/youtube-controller.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

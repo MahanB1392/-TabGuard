@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabGuard — Multi-Tab Network Controller</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="theme-dark-navy">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/icons/icon48.png" alt="TabGuard" class="brand-logo">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>TabGuard</h1>
+            <span id="globalStatusPill" class="status-pill status-active">ACTIVE</span>
+          </div>
+          <p class="brand-sub">Multi-Tab Network Controller</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="pauseBtn" class="icon-btn" title="Pause / Resume Protection" aria-label="Pause or Resume Protection">
+          <span id="pauseBtnLabel">Pause</span>
+        </button>
+        <label class="switch switch-global" title="Enable / Disable TabGuard">
+          <input type="checkbox" id="globalEnableToggle" aria-label="Enable TabGuard">
+          <span class="slider"></span>
+        </label>
+        <button id="openDashboardBtn" class="icon-btn" title="Open Full Dashboard & Groups" aria-label="Open Dashboard">
+          Dashboard
+        </button>
+        <button id="openSettingsBtn" class="icon-btn" title="Open Settings" aria-label="Open Settings">
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Bar & Stats -->
+    <section class="summary-bar">
+      <div class="mode-selector" role="group" aria-label="Operating Mode">
+        <button class="mode-btn" data-mode="manual" title="Manual Multi-Tab Control">Manual</button>
+        <button class="mode-btn" data-mode="smart_active" title="Automatically allow active tab, block others">Smart Active</button>
+        <button class="mode-btn" data-mode="group" title="Control tabs by named groups">Group</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-chip">
+          <span class="stat-val" id="statTotal">0</span>
+          <span class="stat-lbl">Open</span>
+        </div>
+        <div class="stat-chip stat-online">
+          <span class="stat-val" id="statOnline">0</span>
+          <span class="stat-lbl">Online</span>
+        </div>
+        <div class="stat-chip stat-blocked">
+          <span class="stat-val" id="statBlocked">0</span>
+          <span class="stat-lbl">Blocked</span>
+        </div>
+        <div class="stat-chip stat-selected">
+          <span class="stat-val" id="statSelected">0</span>
+          <span class="stat-lbl">Selected</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Tab Strip -->
+    <div class="active-tab-strip" id="activeTabStrip">
+      <span class="active-dot"></span>
+      <span class="active-label">Active:</span>
+      <span class="active-title" id="activeTabTitle">—</span>
+      <span class="active-status" id="activeTabStatus">ONLINE</span>
+    </div>
+
+    <!-- Search, Filters, Sort -->
+    <section class="controls-bar">
+      <div class="search-sort-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search tabs by title or domain..."
+          aria-label="Search tabs"
+        >
+        <select id="sortSelect" class="sort-select" aria-label="Sort tabs">
+          <option value="window">Window &amp; Order</option>
+          <option value="title">Title (A–Z)</option>
+          <option value="domain">Domain (A–Z)</option>
+          <option value="status">Status (Blocked first)</option>
+        </select>
+      </div>
+
+      <div class="filter-pills" role="tablist" aria-label="Tab Filters">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="online">Online</button>
+        <button class="filter-pill" data-filter="blocked">Blocked</button>
+        <button class="filter-pill" data-filter="youtube">YouTube</button>
+        <button class="filter-pill" data-filter="active">Active</button>
+        <button class="filter-pill" data-filter="selected">Selected</button>
+      </div>
+
+      <div class="selection-actions" aria-label="Multi-tab selection helpers">
+        <button class="sel-btn" id="selAllBtn">Select All</button>
+        <button class="sel-btn" id="deselAllBtn">Deselect All</button>
+        <button class="sel-btn" id="invertSelBtn">Invert</button>
+        <button class="sel-btn" id="selActiveBtn">Active</button>
+        <button class="sel-btn" id="selYoutubeBtn">YouTube</button>
+        <button class="sel-btn" id="selBlockedBtn">Blocked</button>
+        <button class="sel-btn" id="selOnlineBtn">Online</button>
+      </div>
+    </section>
+
+    <!-- Feedback Toast -->
+    <div id="feedbackBanner" class="feedback-banner hidden" role="alert"></div>
+
+    <!-- Tab List -->
+    <main class="tab-list-container">
+      <ul id="tabList" class="tab-list" aria-label="Browser Tabs"></ul>
+      <div id="emptyState" class="empty-state hidden">
+        No tabs match the current filter.
+      </div>
+    </main>
+
+    <!-- Primary Batch Action Bar -->
+    <footer class="batch-footer">
+      <div class="batch-primary">
+        <button id="blockSelectedBtn" class="btn btn-danger" disabled>
+          Block Selected (<span id="blockSelectedCount">0</span>)
+        </button>
+        <button id="allowSelectedBtn" class="btn btn-primary" disabled>
+          Allow Selected (<span id="allowSelectedCount">0</span>)
+        </button>
+      </div>
+      <div class="batch-secondary">
+        <button id="blockAllBtn" class="btn btn-ghost-danger" title="Block all eligible tabs">Block All</button>
+        <button id="allowAllBtn" class="btn btn-ghost" title="Allow all tabs">Allow All</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

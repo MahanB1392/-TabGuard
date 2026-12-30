@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TabGuard Dashboard — Activity &amp; Group Control</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">
+        <img src="../assets/icons/icon48.png" alt="TabGuard" class="brand-logo">
+        <div>
+          <h1>TabGuard Dashboard</h1>
+          <p class="subtitle">Multi-Window Network Control, Groups &amp; Activity</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-selector" role="group" aria-label="Operating Mode">
+          <button class="mode-btn" data-mode="manual">Manual</button>
+          <button class="mode-btn" data-mode="smart_active">Smart Active</button>
+          <button class="mode-btn" data-mode="group">Group</button>
+        </div>
+        <button id="refreshBtn" class="btn btn-ghost">Refresh</button>
+        <button id="openSettingsBtn" class="btn btn-primary">Settings &amp; Exclusions</button>
+      </div>
+    </header>
+
+    <div id="feedbackBanner" class="feedback-banner hidden" role="alert"></div>
+
+    <!-- Activity Metrics -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Managed Open Tabs</span>
+        <strong class="metric-value" id="metricTotal">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Online Tabs</span>
+        <strong class="metric-value text-green" id="metricOnline">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Blocked Tabs</span>
+        <strong class="metric-value text-red" id="metricBlocked">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Measured Blocked Requests</span>
+        <strong class="metric-value text-blue" id="metricBlockedReqs">0</strong>
+        <span class="metric-note" id="telemetryNote">Measured via DNR feedback</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Active DNR Session Rules</span>
+        <strong class="metric-value" id="metricRules">0 / 5000</strong>
+        <span class="metric-note" id="metricLastUpdate">Last update: —</span>
+      </div>
+    </section>
+
+    <div class="honesty-notice">
+      <strong>Measurement Transparency:</strong> Chrome Manifest V3 does not provide per-tab byte-count APIs. TabGuard displays exact rule states and measured blocked request counts (when running unpacked with <code>declarativeNetRequestFeedback</code>) without inventing MB/GB estimates. Existing WebSockets, WebRTC streams, and already-buffered media segments cannot be retroactively terminated by declarativeNetRequest.
+    </div>
+
+    <div class="main-grid">
+      <!-- Left: Multi-Window Tab Manager -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>All Open Tabs (Multi-Window)</h2>
+            <p class="panel-sub">Select tabs across any window to block, restore, or assign to a group.</p>
+          </div>
+          <div class="panel-actions">
+            <button id="blockSelectedBtn" class="btn btn-danger" disabled>Block Selected (<span id="selCountA">0</span>)</button>
+            <button id="allowSelectedBtn" class="btn btn-primary" disabled>Allow Selected (<span id="selCountB">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search by title, domain, or URL...">
+          <select id="filterSelect" class="select-input">
+            <option value="all">All Tabs</option>
+            <option value="online">Online Only</option>
+            <option value="blocked">Blocked Only</option>
+            <option value="youtube">YouTube Only</option>
+            <option value="selected">Selected Only</option>
+          </select>
+          <button id="selAllBtn" class="btn btn-ghost">Select All</button>
+          <button id="deselAllBtn" class="btn btn-ghost">Deselect All</button>
+          <button id="invertSelBtn" class="btn btn-ghost">Invert</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tab-table">
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" id="masterCheckbox" aria-label="Select all visible tabs"></th>
+                <th style="width:52px;">Win</th>
+                <th>Tab</th>
+                <th style="width:120px;">Reason</th>
+                <th style="width:90px;">Blocked Reqs</th>
+                <th style="width:95px;">Status</th>
+                <th style="width:70px;">Access</th>
+              </tr>
+            </thead>
+            <tbody id="tabTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Group Control (Mode C) -->
+      <aside class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Tab Groups (Mode C)</h2>
+            <p class="panel-sub">Group policies remain independent of active-tab switches.</p>
+          </div>
+        </div>
+
+        <form id="createGroupForm" class="create-group-form">
+          <input type="text" id="newGroupName" class="search-input" placeholder="New group name (e.g. Research)" maxlength="60" required>
+          <button type="submit" class="btn btn-primary">Create Group</button>
+        </form>
+        <p class="hint-text">Tip: Select tabs on the left before clicking Create Group to include them immediately.</p>
+
+        <div id="groupsList" class="groups-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
